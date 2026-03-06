@@ -1,0 +1,17 @@
+:root {
+  --pink: #e91e8c;
+  --pink-light: #fce4f3;
+  --pink-soft: #fdf6fb;
+  --pink-shadow: 0 4px 24px rgba(233,30,140,0.10);
+  --fc-red: #e53935;
+  --bg: #fdf6fb;
+  --card: #ffffff;
+  --border: #f0d0e8;
+  --text: #2d1a26;
+  --muted: #8a6b7e;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --pill: 50px;
+  --font-head: 'Times New Roman', Times, serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+}

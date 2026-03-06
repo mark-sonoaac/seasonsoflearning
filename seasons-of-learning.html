@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Seasons of Learning" />
+<title>Seasons of Learning — Summer Camp Portal</title>
+<style>
+  :root {
+    --pink: #e91e8c;
+    --pink-light: #fce4f3;
+    --pink-soft: #fdf6fb;
+    --pink-shadow: 0 4px 24px rgba(233,30,140,0.10);
+    --fc-red: #e53935;
+    --bg: #fdf6fb;
+    --card: #ffffff;
+    --border: #f0d0e8;
+    --text: #2d1a26;
+    --muted: #8a6b7e;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --pill: 50px;
+    --font-head: 'Times New Roman', Times, serif;
+    --font-body: Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  h1, h2, h3, h4, .label-bold {
+    font-family: var(--font-head);
+    font-weight: 700;
+  }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(233,30,140,0.07);
+  }
+  .logo {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--pink);
+    letter-spacing: -0.01em;
+  }
+  .logo span { color: var(--text); font-size: 0.72rem; display: block; font-weight: 400; }
+
+  .role-switcher {
+    display: flex;
+    gap: 4px;
+    background: var(--pink-light);
+    border-radius: var(--pill);
+    padding: 3px;
+  }
+  .role-btn {
+    padding: 5px 12px;
+    border: none;
+    border-radius: var(--pill);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.72rem;
+    cursor: pointer;
+    background: transparent;
+    color: var(--pink);
+    transition: all 0.18s;
+  }
+  .role-btn.active {
+    background: var(--pink);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(233,30,140,0.25);
+  }
+
+  /* ─── LAYOUT ─── */
+  .app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 54px);
+  }
+
+  /* ─── SIDEBAR / NAV ─── */
+  .sidebar {
+    width: 220px;
+    background: #fff;
+    border-right: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .nav-section-label {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 16px 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    min-height: 44px;
+  }
+  .nav-item:hover { background: var(--pink-light); color: var(--pink); }
+  .nav-item.active {
+    color: var(--pink);
+    background: var(--pink-light);
+    border-left-color: var(--pink);
+  }
+  .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  /* ─── MAIN CONTENT ─── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg);
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--pink-shadow);
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .page-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ─── STATS GRID ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 14px;
+    text-align: center;
+    box-shadow: var(--pink-shadow);
+  }
+  .stat-val {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.8rem;
+    color: var(--pink);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: var(--font-head);
+    font-weight: 700;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── BADGES / CHIPS ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: var(--pill);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+  .badge-pink { background: var(--pink-light); color: var(--pink); }
+  .badge-red { background: #ffe5e5; color: #b71c1c; }
+  .badge-green { background: #e8f5e9; color: #1b5e20; }
+  .badge-blue { background: #e3f2fd; color: #0d47a1; }
+  .badge-yellow { background: #fff9e6; color: #7a5f00; }
+  .badge-orange { background: #fff3e0; color: #bf360c; }
+  .badge-purple { background: #f3e5f5; color: #4a148c; }
+  .badge-owner { background: #fff3e0; color: #bf360c; }
+  .badge-manager { background: #e3f2fd; color: #0d47a1; }
+  .badge-employee { background: #e8f5e9; color: #1b5e20; }
+  .badge-age05 { background: #fce4f3; color: #880e4f; }
+  .badge-age67 { background: #e3f2fd; color: #0d47a1; }
+  .badge-age815 { background: #e8f5e9; color: #1b5e20; }
+  .fc-flag {
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--fc-red);
+    font-size: 0.78rem;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: var(--pill);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.82rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 44px;
+  }
+  .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 2px 10px rgba(233,30,140,0.25); }
+  .btn-pink:hover { background: #c4177a; }
+  .btn-outline { background: #fff; color: var(--pink); border: 2px solid var(--pink); }
+  .btn-outline:hover { background: var(--pink-light); }
+  .btn-red { background: var(--fc-red); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 0.75rem; min-height: 36px; }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border);
+    text-align: left;
+    background: var(--pink-soft);
+  }
+  td { padding: 10px 10px; border-bottom: 1px solid #f5e8f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--pink-soft); }
+
+  /* ─── COLOR BAND DOTS ─── */
+  .band-dot {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12);
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+
+  /* ─── CLOCK PANEL ─── */
+  .clock-banner {
+    background: linear-gradient(135deg, var(--pink) 0%, #c4177a 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .clock-banner .time-display {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: #fff;
+  }
+  .clock-banner .status-label {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    font-family: var(--font-head);
+  }
+  .btn-clock {
+    background: #fff;
+    color: var(--pink);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: none;
+    border-radius: var(--pill);
+    padding: 11px 22px;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    min-height: 44px;
+    transition: all 0.15s;
+  }
+  .btn-clock:hover { background: var(--pink-light); }
+  .btn-clock.out { background: var(--fc-red); color: #fff; }
+
+  /* ─── PIN MODAL ─── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45,26,38,0.55);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    width: min(400px, 94vw);
+    box-shadow: 0 12px 48px rgba(233,30,140,0.2);
+    text-align: center;
+  }
+  .modal-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .modal-sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 18px; }
+  .pin-display {
+    background: var(--pink-soft);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.8rem;
+    letter-spacing: 0.35em;
+    padding: 10px;
+    margin-bottom: 18px;
+    color: var(--text);
+    min-height: 58px;
+  }
+  .pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .pin-key {
+    background: var(--pink-soft);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--text);
+    padding: 0;
+    height: 60px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .pin-key:hover { background: var(--pink-light); border-color: var(--pink); color: var(--pink); }
+  .pin-key.del { background: #ffe5e5; color: var(--fc-red); border-color: #f5c0c0; }
+  .pin-key.submit { background: var(--pink); color: #fff; border-color: var(--pink); }
+  .pin-key.submit:hover { background: #c4177a; }
+  .pin-error { color: var(--fc-red); font-size: 0.8rem; font-family: var(--font-head); font-weight: 700; margin-bottom: 8px; }
+  .modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.82rem; margin-top: 8px; font-family: var(--font-head); font-weight: 700; }
+
+  /* ─── GROUP CARD ─── */
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, var(--pink-light) 0%, #fff 100%);
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .child-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f5e8f0;
+    gap: 8px;
+  }
+  .child-row:last-child { border-bottom: none; }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  /* ─── COUNSELOR GRID ─── */
+  .counselor-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 768px) { .counselor-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .counselor-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .counselor-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    padding: 16px;
+    box-shadow: var(--pink-shadow);
+    transition: border-color 0.15s;
+  }
+  .counselor-card.me { border-color: var(--pink); }
+  .counselor-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .counselor-name { font-family: var(--font-head); font-weight: 700; font-size: 0.92rem; }
+  .counselor-id { font-size: 0.72rem; color: var(--muted); }
+  .counselor-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .counselor-stat { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+
+  /* ─── CALENDAR ─── */
+  .week-calendar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .week-calendar { grid-template-columns: 1fr; }
+  }
+  .day-col {
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    overflow: hidden;
+  }
+  .day-col.today { border-color: var(--pink); }
+  .day-header {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    background: var(--pink-soft);
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .day-col.today .day-header { background: var(--pink); color: #fff; }
+  .day-body { padding: 8px; display: flex; flex-direction: column; gap: 4px; min-height: 80px; }
+  .activity-chip {
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    cursor: default;
+  }
+  .chip-art { background: #fce4f3; color: #880e4f; }
+  .chip-sports { background: #e3f2fd; color: #0d47a1; }
+  .chip-stem { background: #e8f5e9; color: #1b5e20; }
+  .chip-music { background: #fff9e6; color: #7a5f00; }
+  .chip-drama { background: #f3e5f5; color: #4a148c; }
+  .chip-swim { background: #e0f7fa; color: #006064; }
+
+  /* ─── LOST CHILD BANNER ─── */
+  .lost-banner {
+    background: linear-gradient(135deg, var(--pink-light), #fff3e0);
+    border: 2px solid var(--pink);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* ─── ADMIN TABS ─── */
+  .tab-row {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: var(--pill) var(--pill) 0 0;
+    border: 2px solid var(--border);
+    border-bottom: none;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+    background: #fff;
+    color: var(--muted);
+    transition: all 0.15s;
+    min-height: 40px;
+  }
+  .tab-btn.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-row { margin-bottom: 12px; }
+  .form-label { font-family: var(--font-head); font-weight: 700; font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=text], input[type=number], select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    min-height: 44px;
+    transition: border-color 0.15s;
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus { border-color: var(--pink); }
+
+  /* ─── RESTRICTION TOGGLES ─── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f5e8f0;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-family: var(--font-head); font-weight: 700; font-size: 0.85rem; }
+  .toggle-switch {
+    width: 44px; height: 24px;
+    background: #e0d0d8;
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle-switch.on { background: var(--pink); }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: left 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle-switch.on::after { left: 23px; }
+
+  /* ─── STATUS PILL ─── */
+  .status-in { background: #e8f5e9; color: #1b5e20; }
+  .status-out { background: #ffe5e5; color: #b71c1c; }
+
+  /* ─── SEARCH/FILTER BAR ─── */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .search-input { flex: 1; min-width: 160px; }
+
+  /* ─── SECTION DIVIDER ─── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* ─── ALERT ─── */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .alert-red { background: #ffe5e5; color: #b71c1c; border: 1px solid #f5c0c0; }
+  .alert-pink { background: var(--pink-light); color: var(--pink); border: 1px solid #f5b8dc; }
+  .alert-green { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9; }
+
+  /* ─── VIEWS SHOW/HIDE ─── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── OWNER BADGE ─── */
+  .owner-limit-note { font-size: 0.72rem; color: var(--muted); font-family: var(--font-head); }
+
+  /* ─── FLOATING ACTION BUTTON (mobile) ─── */
+  .fab-area { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--pink-soft); }
+  ::-webkit-scrollbar-thumb { background: #e0b0d0; border-radius: 4px; }
+
+  /* ─── USER AVATAR COLORS ─── */
+  .av-red    { background: #e53935; }
+  .av-blue   { background: #1976d2; }
+  .av-green  { background: #43a047; }
+  .av-yellow { background: #f5c842; }
+  .av-orange { background: #f07c3e; }
+  .av-purple { background: #9b59b6; }
+  .av-pink   { background: var(--pink); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     TOPBAR
+═══════════════════════════════════════════════════════ -->
+<div class="topbar">
+  <div>
+    <div class="logo">Seasons of Learning</div>
+    <span id="user-label" style="font-family:var(--font-head);font-size:0.7rem;color:var(--muted);">Employee: Maya Chen · #3849201</span>
+  </div>
+  <div class="role-switcher">
+    <button class="role-btn active" onclick="switchRole('employee')">Employee</button>
+    <button class="role-btn" onclick="switchRole('manager')">Manager</button>
+    <button class="role-btn" onclick="switchRole('owner')">Owner</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     APP BODY
+═══════════════════════════════════════════════════════ -->
+<div class="app-body">
+
+  <!-- ─── SIDEBAR ─── -->
+  <nav class="sidebar" id="sidebar">
+    <!-- Employee Nav -->
+    <div id="nav-employee">
+      <div class="nav-section-label">My Day</div>
+      <button class="nav-item active" onclick="showView('clock')">
+        <span class="nav-icon">🕐</span> Clock In / Out
+      </button>
+      <button class="nav-item" onclick="showView('mygroup')">
+        <span class="nav-icon">👧</span> My Group
+      </button>
+      <button class="nav-item" onclick="showView('counselors')">
+        <span class="nav-icon">👥</span> See Counselors
+      </button>
+      <button class="nav-item" onclick="showView('calendar')">
+        <span class="nav-icon">📅</span> Weekly Calendar
+      </button>
+    </div>
+
+    <!-- Admin Nav (Manager + Owner) -->
+    <div id="nav-admin" style="display:none;">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" onclick="showView('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showView('clocklog')">
+        <span class="nav-icon">📋</span> Clock Log
+      </button>
+      <div class="nav-section-label">Camp Management</div>
+      <button class="nav-item" onclick="showView('children')">
+        <span class="nav-icon">🧒</span> Children Registry
+      </button>
+      <button class="nav-item" onclick="showView('groups')">
+        <span class="nav-icon">🎨</span> Groups &amp; Colors
+      </button>
+      <button class="nav-item" onclick="showView('activities')">
+        <span class="nav-icon">⚽</span> Activities
+      </button>
+      <button class="nav-item" onclick="showView('caladmin')">
+        <span class="nav-icon">📅</span> Calendar
+      </button>
+      <div class="nav-section-label">Staff</div>
+      <button class="nav-item" onclick="showView('users')">
+        <span class="nav-icon">👤</span> User Management
+      </button>
+      <div id="owner-nav" style="display:none;">
+        <div class="nav-section-label">Owner Controls</div>
+        <button class="nav-item" onclick="showView('restrictions')">
+          <span class="nav-icon">🔒</span> Manager Restrictions
+        </button>
+        <button class="nav-item" onclick="showView('settings')">
+          <span class="nav-icon">⚙️</span> System Settings
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main" id="main-content">
+
+    <!-- ══════════════════════════════════════════
+         EMPLOYEE: CLOCK IN / OUT
+    ══════════════════════════════════════════ -->
+    <div class="view active" id="view-clock">
+      <div class="page-title">🕐 Clock In / Out</div>
+
+      <div class="clock-banner">
+        <div>
+          <div class="clock-banner status-label">Current Time</div>
+          <div class="clock-banner time-display" id="live-time">--:-- --</div>
+          <div class="clock-banner status-label" id="clock-status-text">Status: <strong>Clocked Out</strong></div>
+        </div>
+        <button class="btn-clock" id="main-clock-btn" onclick="openPin('in')">🟢 Clock In</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 My Time Log — This Week</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Clock In</th>
+                <th>Clock Out</th>
+                <th>Hours</th>
+                <th>Flag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Mon Mar 2</td><td>8:02 AM</td><td>5:58 PM</td><td>9h 56m</td><td>—</td></tr>
+              <tr><td>Tue Mar 3</td><td>7:55 AM</td><td>6:00 PM</td><td>10h 05m</td><td><span class="fc-flag">FC</span></td></tr>
+              <tr><td>Wed Mar 4</td><td>8:10 AM</td><td>5:45 PM</td><td>9h 35m</td><td>—</td></tr>
+              <tr><td>Thu Mar 5</td><td>8:03 AM</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>Fri Mar 6</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px; font-size:0.75rem; color:var(--muted); font-family:var(--font-head);">
+          <span class="fc-flag">FC</span> = Forgot Clock — auto clock-out was applied at 6:00 PM.
+          Records are locked and cannot be edited.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         EMPLOYEE: MY GROUP
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-mygroup">
+      <div class="page-title">👧 My Group</div>
+
+      <div class="lost-banner">
+        <span style="font-size:1.2rem;">💡</span>
+        <span>If a child is found alone — ask their name or check their <strong>color wristband</strong>, then use <em>See Counselors</em> to locate the assigned counselor.</span>
+      </div>
+
+      <div class="group-header">
+        <div class="avatar av-blue" style="width:44px;height:44px;font-size:1rem;">MC</div>
+        <div>
+          <div style="font-family:var(--font-head);font-weight:700;font-size:1rem;">Maya Chen's Group</div>
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+            <span class="badge badge-age67">Ages 6–7</span>
+            <span class="badge badge-blue">🔵 Blue Band</span>
+            <span class="badge badge-pink">8 Children</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Children in My Group</div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">LA</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Lily Anderson</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 6</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">NW</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Noah Williams</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 7</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">SJ</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Sofia Johnson</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 6</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">ET</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Ethan Torres</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 7</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">AL</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Ava Lopez</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 6</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">MK</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Marcus Kim</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 7</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">IP</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">Isabella Patel</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 6</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+        <div class="child-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">JR</div>
+            <span style="font-family:var(--font-head);font-weight:700;font-size:0.88rem;">James Rivera</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-age67">Age 7</span>
+            <span class="band-dot" style="background:#1976d2;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         EMPLOYEE: SEE COUNSELORS
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-counselors">
+      <div class="page-title">👥 See Counselors</div>
+
+      <div class="lost-banner">
+        <span style="font-size:1.2rem;">🔍</span>
+        <span>To find a child's counselor — match their <strong>wristband color</strong> to the group color below.</span>
+      </div>
+
+      <div class="counselor-grid">
+        <!-- You -->
+        <div class="counselor-card me">
+          <div class="counselor-card-header">
+            <div class="avatar av-blue" style="width:40px;height:40px;">MC</div>
+            <div>
+              <div class="counselor-name">Maya Chen <span class="badge badge-pink" style="font-size:0.62rem;">You</span></div>
+              <div class="counselor-id">ID: ···9201</div>
+            </div>
+          </div>
+          <div class="counselor-meta">
+            <span class="badge badge-blue">🔵 Blue</span>
+            <span class="badge badge-age67">Ages 6–7</span>
+            <span class="badge badge-green">✅ Clocked In</span>
+          </div>
+          <div class="counselor-stat">👧 8 children</div>
+        </div>
+        <!-- Others -->
+        <div class="counselor-card">
+          <div class="counselor-card-header">
+            <div class="avatar av-red" style="width:40px;height:40px;">JS</div>
+            <div>
+              <div class="counselor-name">Jordan Smith</div>
+              <div class="counselor-id">ID: ···2341</div>
+            </div>
+          </div>
+          <div class="counselor-meta">
+            <span class="badge badge-red">🔴 Red</span>
+            <span class="badge badge-age05">Ages 0–5</span>
+            <span class="badge badge-green">✅ Clocked In</span>
+          </div>
+          <div class="counselor-stat">👧 6 children</div>
+        </div>
+        <div class="counselor-card">
+          <div class="counselor-card-header">
+            <div class="avatar av-green" style="width:40px;height:40px;">TP</div>
+            <div>
+              <div class="counselor-name">Taylor Park</div>
+              <div class="counselor-id">ID: ···7823</div>
+            </div>
+          </div>
+          <div class="counselor-meta">
+            <span class="badge badge-green">🟢 Green</span>
+            <span class="badge badge-age815">Ages 8–15</span>
+            <span class="badge badge-green">✅ Clocked In</span>
+          </div>
+          <div class="counselor-stat">👧 9 children</div>
+        </div>
+        <div class="counselor-card">
+          <div class="counselor-card-header">
+            <div class="avatar av-yellow" style="width:40px;height:40px;">AR</div>
+            <div>
+              <div class="counselor-name">Alex Ramos</div>
+              <div class="counselor-id">ID: ···5614</div>
+            </div>
+          </div>
+          <div class="counselor-meta">
+            <span class="badge badge-yellow">🟡 Yellow</span>
+            <span class="badge badge-age05">Ages 0–5</span>
+            <span class="badge" style="background:#ffe5e5;color:#b71c1c;">⬤ Not Clocked In</span>
+          </div>
+          <div class="counselor-stat">👧 7 children</div>
+        </div>
+        <div class="counselor-card">
+          <div class="counselor-card-header">
+            <div class="avatar av-orange" style="width:40px;height:40px;">KN</div>
+            <div>
+              <div class="counselor-name">Kim Nguyen</div>
+              <div class="counselor-id">ID: ···9032</div>
+            </div>
+          </div>
+          <div class="counselor-meta">
+            <span class="badge badge-orange">🟠 Orange</span>
+            <span class="badge badge-age815">Ages 8–15</span>
+            <span class="badge badge-green">✅ Clocked In</span>
+          </div>
+          <div class="counselor-stat">👧 8 children</div>
+        </div>
+        <div class="counselor-card">
+          <div class="counselor-card-header">
+            <div class="avatar av-purple" style="width:40px;height:40px;">RL</div>
+            <div>
+              <div class="counselor-name">Riley Lee</div>
+              <div class="counselor-id">ID: ···4421</div>
+            </div>
+          </div>
+          <div class="counselor-meta">
+            <span class="badge badge-purple">🟣 Purple</span>
+            <span class="badge badge-age67">Ages 6–7</span>
+            <span class="badge badge-green">✅ Clocked In</span>
+          </div>
+          <div class="counselor-stat">👧 7 children</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         EMPLOYEE: WEEKLY CALENDAR
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-calendar">
+      <div class="page-title">📅 Weekly Calendar — Mar 2–6, 2026</div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:0.78rem;color:var(--muted);font-family:var(--font-head);margin-bottom:12px;font-weight:700;">Week of March 2 — Activities are set by admin. Read-only view.</div>
+        <div class="week-calendar">
+          <div class="day-col">
+            <div class="day-header">Mon<br/><span style="font-size:0.68rem;">Mar 2</span></div>
+            <div class="day-body">
+              <div class="activity-chip chip-art">🎨 Art</div>
+              <div class="activity-chip chip-sports">🏃 Relay Race</div>
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-header">Tue<br/><span style="font-size:0.68rem;">Mar 3</span></div>
+            <div class="day-body">
+              <div class="activity-chip chip-stem">🔬 STEM Lab</div>
+              <div class="activity-chip chip-music">🎵 Music</div>
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-header">Wed<br/><span style="font-size:0.68rem;">Mar 4</span></div>
+            <div class="day-body">
+              <div class="activity-chip chip-swim">🏊 Swimming</div>
+              <div class="activity-chip chip-drama">🎭 Drama</div>
+            </div>
+          </div>
+          <div class="day-col today">
+            <div class="day-header">Thu ⭐<br/><span style="font-size:0.68rem;">Mar 5</span></div>
+            <div class="day-body">
+              <div class="activity-chip chip-art">🎨 Painting</div>
+              <div class="activity-chip chip-sports">⚽ Soccer</div>
+              <div class="activity-chip chip-stem">🤖 Robotics</div>
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-header">Fri<br/><span style="font-size:0.68rem;">Mar 6</span></div>
+            <div class="day-body">
+              <div class="activity-chip chip-music">🎵 Talent Show</div>
+              <div class="activity-chip chip-swim">🏊 Free Swim</div>
+            </div>
+          </div>
+        </div>
+        <!-- Legend -->
+        <hr class="divider"/>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="activity-chip chip-art">🎨 Art</span>
+          <span class="activity-chip chip-sports">🏃 Sports</span>
+          <span class="activity-chip chip-stem">🔬 STEM</span>
+          <span class="activity-chip chip-music">🎵 Music</span>
+          <span class="activity-chip chip-drama">🎭 Drama</span>
+          <span class="activity-chip chip-swim">🏊 Swimming</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: DASHBOARD
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-dashboard">
+      <div class="page-title">📊 Admin Dashboard</div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val">45</div>
+          <div class="stat-label">Children Enrolled</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">5</div>
+          <div class="stat-label">Counselors On-Site</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--fc-red);">2</div>
+          <div class="stat-label">FC Flags This Week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">6</div>
+          <div class="stat-label">Clocked In Now</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Today's Clock Status — Thu Mar 5</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Staff</th><th>Role</th><th>Clock In</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-blue" style="width:28px;height:28px;font-size:0.65rem;">MC</div> Maya Chen</div></td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td>8:03 AM</td>
+                <td><span class="badge status-in">✅ In</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-red" style="width:28px;height:28px;font-size:0.65rem;">JS</div> Jordan Smith</div></td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td>7:55 AM</td>
+                <td><span class="badge status-in">✅ In</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-green" style="width:28px;height:28px;font-size:0.65rem;">TP</div> Taylor Park</div></td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td>8:10 AM</td>
+                <td><span class="badge status-in">✅ In</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-yellow" style="width:28px;height:28px;font-size:0.65rem;">AR</div> Alex Ramos</div></td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td>—</td>
+                <td><span class="badge status-out">⬤ Out</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-orange" style="width:28px;height:28px;font-size:0.65rem;">KN</div> Kim Nguyen</div></td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td>8:00 AM</td>
+                <td><span class="badge status-in">✅ In</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-purple" style="width:28px;height:28px;font-size:0.65rem;">RL</div> Riley Lee</div></td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td>8:12 AM</td>
+                <td><span class="badge status-in">✅ In</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-pink" style="width:28px;height:28px;font-size:0.65rem;">SD</div> Sam Davis</div></td>
+                <td><span class="badge badge-manager">Manager</span></td>
+                <td>7:45 AM</td>
+                <td><span class="badge status-in">✅ In</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Group Snapshot</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Counselor</th><th>Age Group</th><th>Color Band</th><th>Children</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Jordan Smith</td>
+                <td><span class="badge badge-age05">Ages 0–5</span></td>
+                <td><span class="band-dot" style="background:#e53935;"></span><span class="badge badge-red">Red</span></td>
+                <td>6</td>
+              </tr>
+              <tr>
+                <td>Maya Chen</td>
+                <td><span class="badge badge-age67">Ages 6–7</span></td>
+                <td><span class="band-dot" style="background:#1976d2;"></span><span class="badge badge-blue">Blue</span></td>
+                <td>8</td>
+              </tr>
+              <tr>
+                <td>Riley Lee</td>
+                <td><span class="badge badge-age67">Ages 6–7</span></td>
+                <td><span class="band-dot" style="background:#9b59b6;"></span><span class="badge badge-purple">Purple</span></td>
+                <td>7</td>
+              </tr>
+              <tr>
+                <td>Alex Ramos</td>
+                <td><span class="badge badge-age05">Ages 0–5</span></td>
+                <td><span class="band-dot" style="background:#f5c842;"></span><span class="badge badge-yellow">Yellow</span></td>
+                <td>7</td>
+              </tr>
+              <tr>
+                <td>Taylor Park</td>
+                <td><span class="badge badge-age815">Ages 8–15</span></td>
+                <td><span class="band-dot" style="background:#43a047;"></span><span class="badge badge-green">Green</span></td>
+                <td>9</td>
+              </tr>
+              <tr>
+                <td>Kim Nguyen</td>
+                <td><span class="badge badge-age815">Ages 8–15</span></td>
+                <td><span class="band-dot" style="background:#f07c3e;"></span><span class="badge badge-orange">Orange</span></td>
+                <td>8</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: CLOCK LOG
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-clocklog">
+      <div class="page-title">📋 Clock Log</div>
+      <div class="alert alert-pink">🔒 All clock records are locked and immutable. No edits are permitted by any role.</div>
+
+      <div class="filter-bar">
+        <input type="text" class="search-input" placeholder="🔍 Search by staff name…" style="max-width:220px;">
+        <select style="max-width:160px;">
+          <option>This Week</option>
+          <option>Last Week</option>
+          <option>This Month</option>
+          <option>Custom Range</option>
+        </select>
+        <select style="max-width:180px;">
+          <option>All Staff</option>
+          <option>Maya Chen</option>
+          <option>Jordan Smith</option>
+          <option>Taylor Park</option>
+          <option>Alex Ramos</option>
+        </select>
+        <button class="btn btn-outline btn-sm">⬇ Export CSV</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Staff</th><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>FC Flag</th></tr></thead>
+            <tbody>
+              <tr><td>Maya Chen</td><td>Mar 5</td><td>8:03 AM</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>Jordan Smith</td><td>Mar 5</td><td>7:55 AM</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>Taylor Park</td><td>Mar 5</td><td>8:10 AM</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>Maya Chen</td><td>Mar 4</td><td>8:10 AM</td><td>5:45 PM</td><td>9h 35m</td><td>—</td></tr>
+              <tr><td>Jordan Smith</td><td>Mar 4</td><td>8:02 AM</td><td>5:50 PM</td><td>9h 48m</td><td>—</td></tr>
+              <tr><td>Alex Ramos</td><td>Mar 4</td><td>8:30 AM</td><td>6:00 PM</td><td>9h 30m</td><td><span class="fc-flag">FC</span></td></tr>
+              <tr><td>Maya Chen</td><td>Mar 3</td><td>7:55 AM</td><td>6:00 PM</td><td>10h 05m</td><td><span class="fc-flag">FC</span></td></tr>
+              <tr><td>Taylor Park</td><td>Mar 3</td><td>8:08 AM</td><td>5:55 PM</td><td>9h 47m</td><td>—</td></tr>
+              <tr><td>Riley Lee</td><td>Mar 3</td><td>8:20 AM</td><td>5:40 PM</td><td>9h 20m</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: CHILDREN REGISTRY
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-children">
+      <div class="page-title">🧒 Children Registry</div>
+
+      <div class="filter-bar">
+        <input type="text" class="search-input" placeholder="🔍 Search by name…" style="max-width:220px;">
+        <select style="max-width:150px;">
+          <option>All Age Groups</option>
+          <option>Ages 0–5</option>
+          <option>Ages 6–7</option>
+          <option>Ages 8–15</option>
+        </select>
+        <select style="max-width:150px;">
+          <option>All Colors</option>
+          <option>🔴 Red</option>
+          <option>🔵 Blue</option>
+          <option>🟢 Green</option>
+          <option>🟡 Yellow</option>
+          <option>🟠 Orange</option>
+          <option>🟣 Purple</option>
+        </select>
+        <button class="btn btn-pink btn-sm">+ Add Child</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Age</th><th>Group</th><th>Color Band</th><th>Counselor</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Lily Anderson</td><td>6</td>
+                <td><span class="badge badge-age67">Ages 6–7</span></td>
+                <td><span class="band-dot" style="background:#1976d2;"></span><span class="badge badge-blue">Blue</span></td>
+                <td>Maya Chen</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td>Noah Williams</td><td>7</td>
+                <td><span class="badge badge-age67">Ages 6–7</span></td>
+                <td><span class="band-dot" style="background:#1976d2;"></span><span class="badge badge-blue">Blue</span></td>
+                <td>Maya Chen</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td>Ethan Garcia</td><td>4</td>
+                <td><span class="badge badge-age05">Ages 0–5</span></td>
+                <td><span class="band-dot" style="background:#e53935;"></span><span class="badge badge-red">Red</span></td>
+                <td>Jordan Smith</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td>Mia Thompson</td><td>11</td>
+                <td><span class="badge badge-age815">Ages 8–15</span></td>
+                <td><span class="band-dot" style="background:#43a047;"></span><span class="badge badge-green">Green</span></td>
+                <td>Taylor Park</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td>Lucas Martinez</td><td>3</td>
+                <td><span class="badge badge-age05">Ages 0–5</span></td>
+                <td><span class="band-dot" style="background:#f5c842;"></span><span class="badge badge-yellow">Yellow</span></td>
+                <td>Alex Ramos</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td>Zoe Jackson</td><td>9</td>
+                <td><span class="badge badge-age815">Ages 8–15</span></td>
+                <td><span class="band-dot" style="background:#f07c3e;"></span><span class="badge badge-orange">Orange</span></td>
+                <td>Kim Nguyen</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+              <tr>
+                <td>Aiden Brown</td><td>6</td>
+                <td><span class="badge badge-age67">Ages 6–7</span></td>
+                <td><span class="band-dot" style="background:#9b59b6;"></span><span class="badge badge-purple">Purple</span></td>
+                <td>Riley Lee</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: GROUPS & COLORS
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-groups">
+      <div class="page-title">🎨 Groups &amp; Colors</div>
+      <div class="alert alert-pink">⚠️ Each color band must be unique per counselor. No two groups may share the same color.</div>
+
+      <div class="card">
+        <div class="card-title">Assign Groups &amp; Color Bands</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Counselor</th><th>Age Group</th><th>Color Band</th><th>Children</th><th>Save</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-red" style="width:28px;height:28px;font-size:0.62rem;">JS</div> Jordan Smith</div></td>
+                <td>
+                  <select style="width:130px;">
+                    <option>Ages 0–5</option>
+                    <option>Ages 6–7</option>
+                    <option>Ages 8–15</option>
+                  </select>
+                </td>
+                <td>
+                  <select style="width:130px;">
+                    <option>🔴 Red</option>
+                    <option>🔵 Blue (taken)</option>
+                    <option>🟢 Green (taken)</option>
+                  </select>
+                </td>
+                <td>6</td>
+                <td><button class="btn btn-pink btn-sm">Save</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-blue" style="width:28px;height:28px;font-size:0.62rem;">MC</div> Maya Chen</div></td>
+                <td>
+                  <select style="width:130px;">
+                    <option>Ages 0–5</option>
+                    <option selected>Ages 6–7</option>
+                    <option>Ages 8–15</option>
+                  </select>
+                </td>
+                <td>
+                  <select style="width:130px;">
+                    <option>🔵 Blue</option>
+                  </select>
+                </td>
+                <td>8</td>
+                <td><button class="btn btn-pink btn-sm">Save</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-green" style="width:28px;height:28px;font-size:0.62rem;">TP</div> Taylor Park</div></td>
+                <td>
+                  <select style="width:130px;">
+                    <option>Ages 0–5</option>
+                    <option>Ages 6–7</option>
+                    <option selected>Ages 8–15</option>
+                  </select>
+                </td>
+                <td>
+                  <select style="width:130px;">
+                    <option>🟢 Green</option>
+                  </select>
+                </td>
+                <td>9</td>
+                <td><button class="btn btn-pink btn-sm">Save</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-yellow" style="width:28px;height:28px;font-size:0.62rem;">AR</div> Alex Ramos</div></td>
+                <td>
+                  <select style="width:130px;">
+                    <option selected>Ages 0–5</option>
+                    <option>Ages 6–7</option>
+                    <option>Ages 8–15</option>
+                  </select>
+                </td>
+                <td>
+                  <select style="width:130px;">
+                    <option>🟡 Yellow</option>
+                  </select>
+                </td>
+                <td>7</td>
+                <td><button class="btn btn-pink btn-sm">Save</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-orange" style="width:28px;height:28px;font-size:0.62rem;">KN</div> Kim Nguyen</div></td>
+                <td>
+                  <select style="width:130px;">
+                    <option>Ages 0–5</option>
+                    <option>Ages 6–7</option>
+                    <option selected>Ages 8–15</option>
+                  </select>
+                </td>
+                <td>
+                  <select style="width:130px;">
+                    <option>🟠 Orange</option>
+                  </select>
+                </td>
+                <td>8</td>
+                <td><button class="btn btn-pink btn-sm">Save</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar av-purple" style="width:28px;height:28px;font-size:0.62rem;">RL</div> Riley Lee</div></td>
+                <td>
+                  <select style="width:130px;">
+                    <option>Ages 0–5</option>
+                    <option selected>Ages 6–7</option>
+                    <option>Ages 8–15</option>
+                  </select>
+                </td>
+                <td>
+                  <select style="width:130px;">
+                    <option>🟣 Purple</option>
+                  </select>
+                </td>
+                <td>7</td>
+                <td><button class="btn btn-pink btn-sm">Save</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: ACTIVITIES
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-activities">
+      <div class="page-title">⚽ Activity Management</div>
+
+      <div class="fab-area">
+        <button class="btn btn-pink" onclick="document.getElementById('add-activity-form').style.display='block'">+ Add Activity</button>
+      </div>
+
+      <!-- Add Form (hidden by default) -->
+      <div class="card" id="add-activity-form" style="display:none;border:2px solid var(--pink);">
+        <div class="card-title">New Activity</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-row">
+            <label class="form-label">Activity Name</label>
+            <input type="text" placeholder="e.g. Watercolor Painting">
+          </div>
+          <div class="form-row">
+            <label class="form-label">Category</label>
+            <select>
+              <option>Art</option><option>Sports</option><option>STEM</option>
+              <option>Music</option><option>Drama</option><option>Swimming</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Duration (minutes)</label>
+            <input type="number" value="45">
+          </div>
+          <div class="form-row">
+            <label class="form-label">Suitable Age Groups</label>
+            <select>
+              <option>All Groups</option>
+              <option>Ages 0–5 only</option>
+              <option>Ages 6–7 only</option>
+              <option>Ages 8–15 only</option>
+              <option>Ages 6–7 &amp; 8–15</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button class="btn btn-pink btn-sm">Save Activity</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('add-activity-form').style.display='none'">Cancel</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Activity</th><th>Category</th><th>Age Groups</th><th>Duration</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Watercolor Painting</strong></td>
+                <td><span class="activity-chip chip-art">🎨 Art</span></td>
+                <td><span class="badge badge-age67">6–7</span> <span class="badge badge-age815">8–15</span></td>
+                <td>45 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>Relay Race</strong></td>
+                <td><span class="activity-chip chip-sports">🏃 Sports</span></td>
+                <td><span class="badge badge-age67">6–7</span> <span class="badge badge-age815">8–15</span></td>
+                <td>30 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>STEM Lab</strong></td>
+                <td><span class="activity-chip chip-stem">🔬 STEM</span></td>
+                <td><span class="badge badge-age815">8–15</span></td>
+                <td>60 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>Music Circle</strong></td>
+                <td><span class="activity-chip chip-music">🎵 Music</span></td>
+                <td><span class="badge badge-age05">0–5</span> <span class="badge badge-age67">6–7</span></td>
+                <td>30 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>Drama Workshop</strong></td>
+                <td><span class="activity-chip chip-drama">🎭 Drama</span></td>
+                <td><span class="badge badge-age67">6–7</span> <span class="badge badge-age815">8–15</span></td>
+                <td>45 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>Swimming — Beginner</strong></td>
+                <td><span class="activity-chip chip-swim">🏊 Swimming</span></td>
+                <td><span class="badge badge-age05">0–5</span> <span class="badge badge-age67">6–7</span></td>
+                <td>45 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>Robotics</strong></td>
+                <td><span class="activity-chip chip-stem">🤖 STEM</span></td>
+                <td><span class="badge badge-age815">8–15</span></td>
+                <td>60 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+              <tr>
+                <td><strong>Soccer</strong></td>
+                <td><span class="activity-chip chip-sports">⚽ Sports</span></td>
+                <td><span class="badge badge-age67">6–7</span> <span class="badge badge-age815">8–15</span></td>
+                <td>45 min</td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: CALENDAR (Admin Edit)
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-caladmin">
+      <div class="page-title">📅 Calendar Management</div>
+      <div style="font-size:0.8rem;color:var(--muted);font-family:var(--font-head);margin-bottom:14px;">Changes are visible immediately to all employees. Week of March 2–6, 2026.</div>
+
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+        <!-- Mon -->
+        <div class="day-col">
+          <div class="day-header">Mon<br/><span style="font-size:0.68rem;">Mar 2</span></div>
+          <div class="day-body">
+            <div class="activity-chip chip-art">🎨 Art</div>
+            <div class="activity-chip chip-sports">🏃 Relay Race</div>
+            <button class="btn btn-pink btn-sm" style="margin-top:4px;border-radius:6px;min-height:32px;padding:4px 8px;font-size:0.7rem;">+ Add</button>
+          </div>
+        </div>
+        <!-- Tue -->
+        <div class="day-col">
+          <div class="day-header">Tue<br/><span style="font-size:0.68rem;">Mar 3</span></div>
+          <div class="day-body">
+            <div class="activity-chip chip-stem">🔬 STEM Lab</div>
+            <div class="activity-chip chip-music">🎵 Music</div>
+            <button class="btn btn-pink btn-sm" style="margin-top:4px;border-radius:6px;min-height:32px;padding:4px 8px;font-size:0.7rem;">+ Add</button>
+          </div>
+        </div>
+        <!-- Wed -->
+        <div class="day-col">
+          <div class="day-header">Wed<br/><span style="font-size:0.68rem;">Mar 4</span></div>
+          <div class="day-body">
+            <div class="activity-chip chip-swim">🏊 Swimming</div>
+            <div class="activity-chip chip-drama">🎭 Drama</div>
+            <button class="btn btn-pink btn-sm" style="margin-top:4px;border-radius:6px;min-height:32px;padding:4px 8px;font-size:0.7rem;">+ Add</button>
+          </div>
+        </div>
+        <!-- Thu (today) -->
+        <div class="day-col today">
+          <div class="day-header">Thu ⭐<br/><span style="font-size:0.68rem;">Mar 5</span></div>
+          <div class="day-body">
+            <div class="activity-chip chip-art">🎨 Painting</div>
+            <div class="activity-chip chip-sports">⚽ Soccer</div>
+            <div class="activity-chip chip-stem">🤖 Robotics</div>
+            <button class="btn btn-pink btn-sm" style="margin-top:4px;border-radius:6px;min-height:32px;padding:4px 8px;font-size:0.7rem;">+ Add</button>
+          </div>
+        </div>
+        <!-- Fri -->
+        <div class="day-col">
+          <div class="day-header">Fri<br/><span style="font-size:0.68rem;">Mar 6</span></div>
+          <div class="day-body">
+            <div class="activity-chip chip-music">🎵 Talent Show</div>
+            <div class="activity-chip chip-swim">🏊 Free Swim</div>
+            <button class="btn btn-pink btn-sm" style="margin-top:4px;border-radius:6px;min-height:32px;padding:4px 8px;font-size:0.7rem;">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         ADMIN: USER MANAGEMENT
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-users">
+      <div class="page-title">👤 User Management</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="tab-row" style="margin-bottom:0;">
+          <button class="tab-btn active" onclick="switchUserTab(this,'all')">All Staff</button>
+          <button class="tab-btn" onclick="switchUserTab(this,'counselor')">Counselors</button>
+          <button class="tab-btn" onclick="switchUserTab(this,'manager')">Managers</button>
+          <button class="tab-btn" onclick="switchUserTab(this,'owner')">Owners</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-pink btn-sm">+ Add User</button>
+        </div>
+      </div>
+
+      <div class="alert alert-pink" style="font-size:0.78rem;">
+        👥 <strong>Owner limit:</strong> 2 of 2 used &nbsp;|&nbsp; <strong>Manager limit:</strong> 1 of 5 used
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Employee ID</th><th>Role</th><th>Status</th><th id="actions-th">Actions</th></tr></thead>
+            <tbody id="user-table-body">
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-pink" style="width:32px;height:32px;font-size:0.7rem;">RD</div><span style="font-family:var(--font-head);font-weight:700;">Rachel Davis</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">1000001</td>
+                <td><span class="badge badge-owner">👑 Owner</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><span style="font-size:0.75rem;color:var(--muted);">—</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-pink" style="width:32px;height:32px;font-size:0.7rem;">PG</div><span style="font-family:var(--font-head);font-weight:700;">Patricia Green</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">1000002</td>
+                <td><span class="badge badge-owner">👑 Owner</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><span style="font-size:0.75rem;color:var(--muted);">—</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-pink" style="width:32px;height:32px;font-size:0.7rem;">SD</div><span style="font-family:var(--font-head);font-weight:700;">Sam Davis</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">2000001</td>
+                <td><span class="badge badge-manager">🔑 Manager</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-blue" style="width:32px;height:32px;font-size:0.7rem;">MC</div><span style="font-family:var(--font-head);font-weight:700;">Maya Chen</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">3849201</td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-red" style="width:32px;height:32px;font-size:0.7rem;">JS</div><span style="font-family:var(--font-head);font-weight:700;">Jordan Smith</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">3002341</td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-green" style="width:32px;height:32px;font-size:0.7rem;">TP</div><span style="font-family:var(--font-head);font-weight:700;">Taylor Park</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">3807823</td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-yellow" style="width:32px;height:32px;font-size:0.7rem;">AR</div><span style="font-family:var(--font-head);font-weight:700;">Alex Ramos</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">3085614</td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td><span class="badge status-out">⬤ Inactive</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-orange" style="width:32px;height:32px;font-size:0.7rem;">KN</div><span style="font-family:var(--font-head);font-weight:700;">Kim Nguyen</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">3709032</td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar av-purple" style="width:32px;height:32px;font-size:0.7rem;">RL</div><span style="font-family:var(--font-head);font-weight:700;">Riley Lee</span></div></td>
+                <td style="font-family:monospace;font-size:0.85rem;">3554421</td>
+                <td><span class="badge badge-employee">Employee</span></td>
+                <td><span class="badge status-in">✅ Active</span></td>
+                <td><button class="btn btn-outline btn-sm">Edit</button> <span class="delete-btn" style="display:none;"><button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:none;">Delete</button></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         OWNER: MANAGER RESTRICTIONS
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-restrictions">
+      <div class="page-title">🔒 Manager Restrictions <span style="font-size:0.72rem;color:var(--muted);font-weight:400;">(Owner Only)</span></div>
+
+      <div class="alert alert-pink">Changes take effect immediately on the manager's active session.</div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">
+          <div class="avatar av-pink" style="width:34px;height:34px;font-size:0.72rem;">SD</div>
+          Sam Davis <span class="badge badge-manager" style="margin-left:4px;">Manager</span>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Add Users</span>
+          <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Delete Users</span>
+          <div class="toggle-switch" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Edit Activities</span>
+          <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">View All Clock Logs</span>
+          <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Edit Calendar</span>
+          <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-pink btn-sm">Save Restrictions</button>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--pink-soft);border:1px dashed var(--border);">
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.85rem;color:var(--muted);">+ Add another Manager slot to configure restrictions (4 of 5 slots available)</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         OWNER: SYSTEM SETTINGS
+    ══════════════════════════════════════════ -->
+    <div class="view" id="view-settings">
+      <div class="page-title">⚙️ System Settings <span style="font-size:0.72rem;color:var(--muted);font-weight:400;">(Owner Only)</span></div>
+
+      <div class="card">
+        <div class="card-title">⏰ Auto Clock-Out</div>
+        <div class="form-row">
+          <label class="form-label">Auto Clock-Out Time</label>
+          <select style="max-width:180px;">
+            <option>5:00 PM</option>
+            <option>5:30 PM</option>
+            <option selected>6:00 PM</option>
+            <option>6:30 PM</option>
+            <option>7:00 PM</option>
+          </select>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);font-family:var(--font-head);">
+          If a staff member is still clocked in at this time, the system will clock them out automatically and flag the record with <span class="fc-flag">FC</span>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔑 PIN Lockout</div>
+        <div class="form-row">
+          <label class="form-label">Failed Attempt Lockout Threshold</label>
+          <select style="max-width:200px;">
+            <option>3 attempts</option>
+            <option selected>5 attempts</option>
+            <option>Unlimited</option>
+          </select>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);font-family:var(--font-head);">
+          After this many failed PIN attempts, the employee is locked out and must contact an admin.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎨 FC Flag Display</div>
+        <div class="form-row">
+          <label class="form-label">FC Flag Color</label>
+          <select style="max-width:180px;">
+            <option selected>Red (#e53935)</option>
+            <option>Dark Red (#b71c1c)</option>
+          </select>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);font-family:var(--font-head);">
+          Preview: <span class="fc-flag">FC</span>
+        </div>
+      </div>
+
+      <div class="card" style="border:2px solid var(--fc-red);">
+        <div class="card-title" style="color:var(--fc-red);">⚠️ Danger Zone</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;font-family:var(--font-head);">
+          These actions are permanent and cannot be undone.
+        </p>
+        <button class="btn btn-sm" style="background:#ffe5e5;color:#b71c1c;border:2px solid #f5c0c0;">Reset All Clock Records</button>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+        <button class="btn btn-pink">Save Settings</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PIN MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="pin-modal">
+  <div class="modal">
+    <div class="modal-title" id="pin-modal-title">Clock In</div>
+    <div class="modal-sub">Enter your 7-digit Employee ID</div>
+    <div class="pin-display" id="pin-display">·······</div>
+    <div id="pin-error" class="pin-error" style="display:none;">Incorrect PIN. Please try again.</div>
+    <div class="pin-grid">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key del" onclick="pinBackspace()">⌫</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key submit" onclick="pinSubmit()">✓</button>
+    </div>
+    <button class="modal-close" onclick="closePin()">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+  // ── State ──
+  let currentRole = 'employee';
+  let isClockedIn = false;
+  let currentPin = '';
+  let pinAction = 'in';
+  let pinAttempts = 0;
+  const VALID_PIN = '3849201'; // Maya Chen's demo PIN
+
+  // ── Live Clock ──
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('live-time').textContent = `${h}:${pad(m)}:${pad(s)} ${ampm}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ── Role Switcher ──
+  function switchRole(role) {
+    currentRole = role;
+    // Update role buttons
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // Update user label
+    const labels = {
+      employee: 'Employee: Maya Chen · #3849201',
+      manager: 'Manager: Sam Davis · #2000001',
+      owner: 'Owner: Rachel Davis · #1000001'
+    };
+    document.getElementById('user-label').textContent = labels[role];
+
+    // Show/hide nav
+    const isAdmin = role === 'manager' || role === 'owner';
+    document.getElementById('nav-employee').style.display = isAdmin ? 'none' : 'block';
+    document.getElementById('nav-admin').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('owner-nav').style.display = role === 'owner' ? 'block' : 'none';
+
+    // Show delete buttons only for owner
+    document.querySelectorAll('.delete-btn').forEach(d => {
+      d.style.display = role === 'owner' ? 'inline' : 'none';
+    });
+
+    // Default view
+    if (!isAdmin) showView('clock');
+    else showView('dashboard');
+  }
+
+  // ── View Switcher ──
+  function showView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const el = document.getElementById('view-' + viewId);
+    if (el) el.classList.add('active');
+
+    // Update nav active state
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    // Find matching nav item by onclick
+    document.querySelectorAll('.nav-item').forEach(n => {
+      if (n.getAttribute('onclick') === `showView('${viewId}')`) n.classList.add('active');
+    });
+  }
+
+  // ── PIN Modal ──
+  function openPin(action) {
+    pinAction = action;
+    currentPin = '';
+    document.getElementById('pin-display').textContent = '·······';
+    document.getElementById('pin-error').style.display = 'none';
+    document.getElementById('pin-modal-title').textContent = action === 'in' ? '🟢 Clock In' : '🔴 Clock Out';
+    document.getElementById('pin-modal').classList.add('open');
+  }
+
+  function closePin() {
+    document.getElementById('pin-modal').classList.remove('open');
+    currentPin = '';
+  }
+
+  function pinKey(digit) {
+    if (currentPin.length >= 7) return;
+    currentPin += digit;
+    const dots = '•'.repeat(currentPin.length) + '·'.repeat(7 - currentPin.length);
+    document.getElementById('pin-display').textContent = dots;
+  }
+
+  function pinBackspace() {
+    if (currentPin.length === 0) return;
+    currentPin = currentPin.slice(0, -1);
+    const dots = '•'.repeat(currentPin.length) + '·'.repeat(7 - currentPin.length);
+    document.getElementById('pin-display').textContent = dots;
+  }
+
+  function pinSubmit() {
+    if (currentPin.length < 7) {
+      showPinError('Please enter all 7 digits.');
+      return;
+    }
+    if (currentPin === VALID_PIN) {
+      isClockedIn = (pinAction === 'in');
+      closePin();
+      updateClockUI();
+      pinAttempts = 0;
+    } else {
+      pinAttempts++;
+      if (pinAttempts >= 5) {
+        showPinError('Too many failed attempts. Contact admin.');
+      } else {
+        showPinError(`Incorrect PIN. ${5 - pinAttempts} attempts remaining.`);
+      }
+      currentPin = '';
+      document.getElementById('pin-display').textContent = '·······';
+    }
+  }
+
+  function showPinError(msg) {
+    const el = document.getElementById('pin-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function updateClockUI() {
+    const btn = document.getElementById('main-clock-btn');
+    const statusText = document.getElementById('clock-status-text');
+    if (isClockedIn) {
+      btn.textContent = '🔴 Clock Out';
+      btn.classList.add('out');
+      btn.onclick = () => openPin('out');
+      statusText.innerHTML = 'Status: <strong>Clocked In ✅</strong>';
+    } else {
+      btn.textContent = '🟢 Clock In';
+      btn.classList.remove('out');
+      btn.onclick = () => openPin('in');
+      statusText.innerHTML = 'Status: <strong>Clocked Out</strong>';
+    }
+  }
+
+  // ── User Tab Switcher ──
+  function switchUserTab(btn, tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // In a real app would filter table rows; for mockup just visual feedback
+  }
+
+  // ── Toggle switches (prevent double-toggle on row click) ──
+  document.querySelectorAll('.toggle-switch').forEach(t => {
+    t.addEventListener('click', function(e) {
+      e.stopPropagation();
+    });
+  });
+
+  // ── Close modal on backdrop click ──
+  document.getElementById('pin-modal').addEventListener('click', function(e) {
+    if (e.target === this) closePin();
+  });
+
+  // ── Keyboard support for PIN ──
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('pin-modal').classList.contains('open')) return;
+    if (e.key >= '0' && e.key <= '9') pinKey(e.key);
+    else if (e.key === 'Backspace') pinBackspace();
+    else if (e.key === 'Enter') pinSubmit();
+    else if (e.key === 'Escape') closePin();
+  });
+</script>
+
+</body>
+</html>

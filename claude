@@ -1,0 +1,377 @@
+# CLAUDE.md — Seasons of Learning Summer Camp Portal
+
+> This file provides Claude Code with full project context, architecture conventions, feature specifications, and development guidance for the Seasons of Learning camp management application.
+
+---
+
+## Project Overview
+
+**App Name:** Seasons of Learning — Summer Camp Portal
+**Type:** Mobile/iPad-first progressive web application (PWA)
+**Purpose:** Clock in/out authentication, child group tracking, color-band identification, activity scheduling, and role-based administration for summer camp staff and administrators.
+**Primary Devices:** iPhone, iPad, and Android tablets. Desktop is supported but secondary.
+**Orientation:** Portrait-first on phones; portrait and landscape on iPads.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React (JSX) + Tailwind CSS core utilities |
+| Responsive Strategy | Mobile/iPad-first — design for small screens first, scale up |
+| Breakpoints | `sm` 640px · `md` 768px (iPad) · `lg` 1024px (iPad Pro/desktop) |
+| Fonts | Times New Roman Bold (headings/labels), Georgia (body) |
+| Auth | 7-digit numeric PIN per employee, set by admin |
+| State | React `useState` / `useReducer` (no localStorage) |
+| Backend (planned) | Node.js + Express REST API |
+| Database (planned) | PostgreSQL |
+| Hosting (planned) | TBD |
+
+**No external component libraries unless specified. No localStorage or sessionStorage — all state is in-memory or server-side.**
+
+---
+
+## Brand & Design Conventions
+
+- **Primary color:** Pink `#e91e8c` — used for accents, active states, logo. Do not overload the UI with pink.
+- **Font:** `Times New Roman`, bold for all titles, nav labels, buttons, and card headers. Georgia for body/table text.
+- **Logo text:** `Seasons of Learning` in pink (`#e91e8c`), bold, Times New Roman.
+- **Border radius:** 14px for cards, 50px for pill buttons/badges.
+- **Shadows:** Subtle pink-tinted shadow `0 4px 24px rgba(233,30,140,0.10)`.
+- **Backgrounds:** Off-white `#fdf6fb` page background, white cards.
+- **No purple gradients, no Inter/Roboto fonts, no generic AI aesthetics.**
+
+---
+
+## Mobile / iPad-First Design Rules
+
+This app is used primarily by camp counselors and admins on iPhones and iPads while moving around camp. Every UI decision must prioritize touch usability and small-screen clarity.
+
+### Layout
+
+- **Design mobile (375px) first**, then layer in tablet (768px) and desktop (1024px+) overrides.
+- Sidebar collapses to a **bottom tab bar** on mobile. On iPad (768px+) it is a slide-in drawer. On desktop it is a persistent left sidebar.
+- No horizontal scroll on any screen size.
+- Stack all grid columns to a single column on mobile unless content is very compact.
+
+### Touch Targets
+
+- All tappable elements (buttons, nav items, table rows) must be a **minimum 44×44px** touch target (Apple HIG standard).
+- PIN pad keys must be large and well-spaced — minimum **60px tall** on mobile.
+- Avoid hover-only interactions. All states must be reachable by tap.
+
+### Typography Scaling
+
+| Element | Mobile | Tablet | Desktop |
+|---|---|---|---|
+| Logo | 1.15rem | 1.35rem | 1.45rem |
+| Section header | 1.1rem | 1.25rem | 1.35rem |
+| Card title | 0.95rem | 1rem | 1.1rem |
+| Body / table | 0.82rem | 0.88rem | 0.88rem |
+| Badge / chip | 0.68rem | 0.72rem | 0.75rem |
+
+### Component Behavior by Breakpoint
+
+| Component | Mobile | Tablet (md 768px+) | Desktop (lg 1024px+) |
+|---|---|---|---|
+| Sidebar | Bottom tab bar | Slide-in drawer | Persistent left sidebar |
+| Stats grid | 2×2 | 4×1 | 4×1 |
+| Counselor grid | 1 column | 2 columns | 3 columns |
+| Admin tables | Stacked card rows | Full table | Full table |
+| PIN modal | Full-screen | Centered card | Centered card |
+| Weekly calendar | One day at a time (swipe prev/next) | 3-day view | Full 5-day Mon–Fri |
+| Two-column cards | Single column | Two columns | Two columns |
+
+### Viewport & PWA Meta Tags
+
+Always include in `index.html`:
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Seasons of Learning" />
+```
+
+### iPad-Specific Targets
+
+- iPad Mini (768×1024), iPad 10th gen (820×1180), iPad Pro 11" (834×1194).
+- On **iPad landscape**, sidebar is persistent (240px) alongside content area.
+- Admin tables are fully readable at `md` width — no need to collapse to card layout.
+- PIN modal stays as a centered card (not full-screen) on iPad.
+
+### Color Band Palette (Wristbands)
+
+| Band | Hex | Background | Text |
+|---|---|---|---|
+| Red | `#e53935` | `#ffe5e5` | `#b71c1c` |
+| Blue | `#1976d2` | `#e3f2fd` | `#0d47a1` |
+| Green | `#43a047` | `#e8f5e9` | `#1b5e20` |
+| Yellow | `#f5c842` | `#fff9e6` | `#7a5f00` |
+| Orange | `#f07c3e` | `#fff3e0` | `#bf360c` |
+| Purple | `#9b59b6` | `#f3e5f5` | `#4a148c` |
+
+### Age Group Tags
+
+| Group | Label | Background | Text |
+|---|---|---|---|
+| 0–5 | `Ages 0–5` | `#fce4f3` | `#880e4f` |
+| 6–7 | `Ages 6–7` | `#e3f2fd` | `#0d47a1` |
+| 8–15 | `Ages 8–15` | `#e8f5e9` | `#1b5e20` |
+
+---
+
+## Role System
+
+### Roles & Permissions
+
+| Permission | Employee | Manager | Owner |
+|---|---|---|---|
+| Clock in/out | ✅ | ✅ | ✅ |
+| View own group | ✅ | ✅ | ✅ |
+| View all counselors | ✅ | ✅ | ✅ |
+| View weekly calendar | ✅ | ✅ | ✅ |
+| View admin dashboard | ❌ | ✅ | ✅ |
+| View/export clock log | ❌ | ✅* | ✅ |
+| Manage children | ❌ | ✅* | ✅ |
+| Assign groups & colors | ❌ | ✅* | ✅ |
+| Manage activities | ❌ | ✅* | ✅ |
+| Edit calendar | ❌ | ✅* | ✅ |
+| Add users | ❌ | ✅* | ✅ |
+| Delete users | ❌ | ❌ | ✅ |
+| Manager restrictions | ❌ | ❌ | ✅ |
+| System settings | ❌ | ❌ | ✅ |
+
+`*` = Can be restricted per-manager by an Owner.
+
+### Role Limits
+
+- **Owner:** Maximum **2** accounts. No restrictions. Can delete any user.
+- **Manager:** Maximum **5** accounts. Full access by default; individual permissions can be toggled off by an Owner.
+- **Employee:** Unlimited. Access limited to personal workspace only.
+
+### Employee ID Format
+
+- 7-digit numeric ID, e.g. `3849201`
+- Set by admin at account creation
+- Used as clock-in/out PIN authentication
+- Cannot be changed by the employee
+
+---
+
+## Feature Specifications
+
+### 1. Clock In / Clock Out
+
+- Employee enters their 7-digit ID on a PIN pad modal to clock in or out.
+- On submit, timestamp is recorded and sent to admin — **cannot be edited by anyone after submission**.
+- **Auto clock-out:** If an employee is still clocked in at **6:00 PM**, the system automatically clocks them out.
+- **FC Flag:** If the system performs an auto clock-out, the record is flagged with `FC` (Forgot Clock) displayed in **red** (`#e53935`) on both the employee's time log and the admin clock log.
+- Employees see their own weekly time log (read-only).
+- Admins see the full log for all staff with filter by date range and staff member.
+- Log export available as CSV (admin only).
+
+```
+Clock record fields: staff_id, staff_name, date, clock_in, clock_out, hours, fc_flag (boolean)
+```
+
+### 2. My Group (Employee View)
+
+- Each employee/counselor is assigned one group.
+- Group has: age bracket (0–5, 6–7, or 8–15), color band, list of assigned children.
+- Employee sees their group's children with name, age, and color band.
+- **Lost child protocol:** A banner reminds staff — if a child is found alone, ask their name or check their color wristband, then use "See Counselors" to locate the assigned counselor.
+
+### 3. See Counselors (Employee View)
+
+- Displays all active counselors as cards.
+- Each card shows: name, employee ID (last digits), color band, age group, number of children, clock-in status.
+- Current user's card is highlighted with a pink border and "(You)" label.
+- Designed for quick child-to-counselor lookup by wristband color.
+
+### 4. Weekly Calendar (Employee View)
+
+- Read-only calendar showing Mon–Fri of the current week.
+- Each day lists scheduled activities as color-coded chips by category.
+- Today's column is highlighted with a pink border and star.
+- Activities are set by admin only.
+
+### 5. Admin Dashboard
+
+- Summary stats: total children enrolled, counselors on-site today, FC count this week, currently clocked-in count.
+- Today's clock status table: all staff with clock-in time and current status.
+- Group snapshot table: counselor → age group → color band → child count.
+
+### 6. Children Registry (Admin)
+
+- Full list of enrolled children.
+- Fields per child: name, age, age group (auto-assigned by age), color band, assigned counselor.
+- Admin can add, edit, or remove children.
+- Filterable by age group and color band.
+- Searchable by name.
+
+### 7. Groups & Colors (Admin)
+
+- Assign each counselor an age group and a color band.
+- Color bands must be unique per counselor (no two groups share a color).
+- Changes are saved and reflected immediately on the employee "See Counselors" view.
+
+### 8. Activity Management (Admin)
+
+- Preset activity list with: name, category, suitable age groups, duration.
+- Categories: Art, Sports, STEM, Music, Drama, Swimming.
+- Admin can add custom activities, edit presets, or delete activities.
+- Activities are then available to schedule on the calendar.
+
+### 9. Calendar Management (Admin)
+
+- Same Mon–Fri layout as employee calendar view.
+- Admin can add activities to any day from the preset list.
+- Changes are visible immediately to all employees on their calendar view.
+
+### 10. Staff & User Management (Admin/Owner)
+
+- Tabbed view: All Staff / Counselors / Managers / Owners.
+- Each user shows: avatar initials, full name, 7-digit ID, role badge.
+- **Manager actions:** Add users, edit user details (within their permissions).
+- **Owner actions:** All of the above + delete any user, add/remove owners.
+- Attempting to add a 3rd Owner or 6th Manager shows a limit warning.
+- Deleting an Owner account requires a confirmation warning.
+
+### 11. Manager Restrictions (Owner Only)
+
+- Owners can toggle individual permissions on/off per manager via a checkbox table.
+- Permissions: Add Users, Delete Users, Edit Activities, View All Logs, Edit Calendar.
+- Changes take effect immediately on that manager's session.
+
+### 12. System Settings (Owner Only)
+
+- Auto clock-out time (default: 6:00 PM).
+- FC flag color (default: red).
+- PIN attempt lockout threshold (3, 5, or unlimited).
+
+---
+
+## File & Folder Structure (Planned)
+
+```
+seasons-of-learning/
+├── CLAUDE.md                  # This file
+├── public/
+│   └── index.html
+├── src/
+│   ├── main.jsx
+│   ├── App.jsx
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── TopBar.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   └── NavItem.jsx
+│   │   ├── clock/
+│   │   │   ├── ClockPanel.jsx
+│   │   │   ├── PinModal.jsx
+│   │   │   └── TimeLog.jsx
+│   │   ├── groups/
+│   │   │   ├── MyGroup.jsx
+│   │   │   ├── CounselorGrid.jsx
+│   │   │   └── ColorBadge.jsx
+│   │   ├── calendar/
+│   │   │   ├── WeekCalendar.jsx
+│   │   │   └── ActivityChip.jsx
+│   │   └── admin/
+│   │       ├── Dashboard.jsx
+│   │       ├── ClockLog.jsx
+│   │       ├── ChildrenRegistry.jsx
+│   │       ├── GroupColorAssign.jsx
+│   │       ├── ActivityManager.jsx
+│   │       ├── CalendarAdmin.jsx
+│   │       ├── UserManager.jsx
+│   │       ├── ManagerRestrictions.jsx
+│   │       └── SystemSettings.jsx
+│   ├── context/
+│   │   ├── AuthContext.jsx       # Current user, role, permissions
+│   │   └── AppContext.jsx        # Children, groups, activities, schedule
+│   ├── hooks/
+│   │   ├── useClock.js           # Live time, auto clock-out logic
+│   │   └── usePermissions.js     # Role + restriction checks
+│   ├── utils/
+│   │   ├── clockUtils.js         # FC detection, time formatting
+│   │   └── colorBands.js         # Band color constants
+│   └── styles/
+│       └── tokens.css            # CSS variables (colors, fonts, radii)
+├── server/                       # Planned backend
+│   ├── routes/
+│   ├── models/
+│   └── middleware/
+└── package.json
+```
+
+---
+
+## Key Logic Notes for Claude Code
+
+### Auto Clock-Out & FC Detection
+```js
+// At 6:00 PM, check all active clock-in records
+// If no clock_out exists, set clock_out = "18:00", fc_flag = true
+// Record is then locked — no edits permitted by any role
+const AUTO_CLOCKOUT_TIME = "18:00";
+```
+
+### Permission Guard Pattern
+```jsx
+// usePermissions hook — checks role + manager restriction overrides
+const { can } = usePermissions();
+if (!can('delete_users')) return <Redirect to="/dashboard" />;
+```
+
+### PIN Entry Flow
+```
+User clicks "Clock In" →
+  PIN modal opens →
+    User enters 7 digits →
+      System validates ID against staff records →
+        Match found → record timestamp, close modal, update status
+        No match → show error, increment attempt counter
+```
+
+### Color Band Uniqueness Rule
+```
+When assigning a color band to a counselor group:
+  - Query all currently assigned bands
+  - Exclude already-used bands from the dropdown options
+  - Enforce on both frontend and backend
+```
+
+### Role Limit Enforcement
+```
+Owner: MAX 2   → block "Add Owner" if count >= 2
+Manager: MAX 5 → block "Add Manager" if count >= 5
+Show alert: "Maximum of X [role]s allowed. Limit reached."
+```
+
+---
+
+## Data Models (Planned Schema)
+
+```
+User { id, name, employee_id (7-digit), role, pin_hash, active, created_at }
+Child { id, name, age, age_group, color_band, counselor_id }
+ClockRecord { id, user_id, date, clock_in, clock_out, fc_flag, locked }
+Group { id, counselor_id, age_group, color_band }
+Activity { id, name, category, suitable_groups[], duration_min }
+Schedule { id, date, activity_id, group_filter }
+ManagerPermission { manager_id, permission_key, enabled }
+```
+
+---
+
+## Development Notes
+
+- Never use `localStorage` or `sessionStorage` — all session state lives in React context or server.
+- Clock records are **immutable** once created. No update endpoint for clock records — only insert.
+- The `FC` flag is set **only** by the automated clock-out job, never manually.
+- All role/permission checks must be enforced **server-side** in addition to the UI guards.
+- The PIN pad modal should work on both desktop and touch/mobile.
+- Times displayed in 12-hour format (AM/PM) in the UI; stored in 24-hour format in the database.
